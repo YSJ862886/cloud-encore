@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="zh-Hans"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="theme-color" content="#0d0d1e"><title>云上见</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;min-height:100svh;background:radial-gradient(ellipse 90% 68% at 52% 112%,#a36885 0%,#4a3d69 36%,#20203e 68%,transparent 100%),radial-gradient(ellipse at 0 0,#262341,transparent 58%),#0c0b19;color:#f9f5ff;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;display:grid;place-items:center;text-align:center}
+main{max-width:86vw;width:322px;padding:24px 0 55px}svg{width:106px;color:#fff3d6;filter:drop-shadow(0 0 16px #ffcea9aa)}h1{font-family:"Songti SC",serif;font-weight:400;font-size:32px;margin:16px 0 36px;letter-spacing:.18em;text-indent:.18em}small{display:block;color:#dfd5f0;letter-spacing:.32em;font:11px Georgia,serif;letter-spacing:.32em}p{font-size:14px;line-height:1.7;color:#ebe3ff;margin:14px auto}#rail{background:#ffffff2a;height:3px;border-radius:6px;overflow:hidden;margin:0 auto;width:75%}#fill{height:100%;background:linear-gradient(90deg,#d1b4fd,#ffedcd);width:1%;transition:width .32s}button{font:inherit;background:#fff7ef;color:#252137;border:none;border-radius:50px;padding:13px 27px;margin:8px}svg .star{transform-origin:50% 44%;animation:glow 2.8s ease-in-out infinite alternate}@keyframes glow{to{opacity:.55;transform:scale(.84)}}@media(prefers-reduced-motion:reduce){svg .star{animation:none}#fill{transition:none}}
+</style></head><body>
+<main><svg viewBox="0 0 120 105" fill="none" aria-hidden="true"><g transform="rotate(-24 60 48)" stroke="currentColor"><ellipse cx="60" cy="48" rx="55" ry="18" opacity=".62"/><circle cx="60" cy="48" r="40" opacity=".28"/><circle cx="95" cy="34" r="3" fill="currentColor"/></g><path class="star" fill="currentColor" d="M60 16Q62 46 83 47Q62 50 60 79Q57 50 37 47Q58 46 60 16"/><path fill="currentColor" d="M26 14l2 7 6 2-6 1-2 8-2-8-6-1 6-2z"/></svg>
+<small>CLOUD ENCORE</small><h1>云上见</h1>
+<div id="rail"><div id="fill"></div></div><p id="note" role="status">正在查找最新场次…</p><button hidden id="retry">重新连接</button></main>
+<script>
+(async()=>{
+ const el=k=>document.getElementById(k),note=el('note'),retry=el('retry');
+ function stop(message,again=false){el('rail').hidden=true;note.textContent=message;retry.hidden=!again;retry.onclick=()=>location.reload()}
+ const access=location.hash.match(/^#k=([A-Za-z0-9_-]{43})(?:&|$)/);
+ if(!access)return stop('请用手机相机扫描专属二维码，或打开完整的邀请链接。');
+ if(!window.crypto?.subtle||!window.DecompressionStream)return stop('请在新版 Safari 或 Chrome 中打开完整链接。');
+ try{
+ const key=await crypto.subtle.importKey('raw',Uint8Array.from(atob(access[1].replace(/-/g,'+').replace(/_/g,'/')+'='),s=>s.charCodeAt(0)),{name:'AES-GCM'},false,['decrypt']);
+ const base=new URL('./',location.href);
+ const decode=new TextDecoder();
+ async function get(name,fresh=false){
+  for(let i=0;i<3;i++){
+   const c=new AbortController(),timer=setTimeout(()=>c.abort(),40000);
+   try{
+    const url=new URL(name,base);
+    if(fresh||i)url.searchParams.set('v',String(Date.now()));
+    const r=await fetch(url,{signal:c.signal,cache:fresh||i?'no-store':'default',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer'});
+    if(!r.ok)throw Error('HTTP '+r.status);
+    const a=new Uint8Array(await r.arrayBuffer());
+    if(a.length<29)throw Error('incomplete');
+    return a
+   }catch(e){if(i===2)throw e;await new Promise(ok=>setTimeout(ok,500*(i+1)))}finally{clearTimeout(timer)}
+  }
+ }
+ async function read(path,tag,fresh){
+  const data=await get(path,fresh);
+  return crypto.subtle.decrypt({name:'AES-GCM',iv:data.subarray(0,12),additionalData:new TextEncoder().encode(tag)},key,data.subarray(12))
+ }
+ const m=JSON.parse(decode.decode(await read('current.bin','current',true)));
+ let done=0;
+ const files=new Map();
+ async function resource(id){
+  if(!files.has(id))files.set(id,(async()=>{
+    const info=m.parts[id];
+    let i=0,buffers=[];
+    async function worker(){
+     while(i<info.length){
+      const n=i++,b=info[n];
+      buffers[n]=await read('d/'+b+'.bin',id+'/'+n);
+      if(id==='start'){
+       done+=buffers[n].byteLength;
+       const progress=Math.min(99,Math.round(100*done/m.bytes));
+       el('fill').style.width=progress+'%';
+       note.textContent='正在点亮舞台 · '+progress+'%'
+      }
+     }
+    }
+    await Promise.all(Array.from({length:4},worker));
+    return new Blob(buffers,{type:m.types[id]})
+  })().catch(e=>{files.delete(id);throw e}));
+  return files.get(id)
+ }
+ const photos=new Map();
+ async function shot(id){
+  if(!photos.has(id))photos.set(id,resource(id).then(b=>URL.createObjectURL(b)).catch(e=>{photos.delete(id);throw e}));
+  return photos.get(id)
+ }
+ const blob=await resource('start');
+ const html=await new Response(blob.stream().pipeThrough(new DecompressionStream('gzip'))).text();
+ files.delete('start');
+ note.textContent='正在打开现场…';
+ await new Promise(r=>setTimeout(r,45));
+ document.open();
+ window.cloudAccess={shot};
+ document.write(html);
+ document.close();
+ }catch(e){
+  if(e.name==='OperationError')stop('无法解锁，请扫描原始二维码，确认链接完整。');
+  else stop('连接暂时中断。请检查网络，或在系统浏览器中重试。',true)
+ }
+})();
+</script></body></html>
