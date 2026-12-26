@@ -2,7 +2,7 @@
 <html lang="zh-Hans"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow,noarchive">
-<meta name="theme-color" content="#0d0d1e"><title>云上见</title>
+<meta name="theme-color" content="#0d0d1e"><title>现场视角 · 巡演世界</title>
 <link rel="icon" href="data:,">
 <style>
 *{box-sizing:border-box}
@@ -31,6 +31,9 @@ h1{font-family:"Songti SC","STSong","Noto Serif CJK SC",serif;font-size:clamp(26
 #fill{height:100%;background:linear-gradient(90deg,#cda7fa,#ffe4bc);transform:scaleX(.008);transform-origin:left;border-radius:inherit}
 p{max-width:26em;margin:14px auto 0;line-height:1.65;letter-spacing:.025em;font-size:13px;color:#e9e3fb}
 button{font:inherit;color:#25213a;background:#fff6ed;border:0;border-radius:35px;margin-top:16px;padding:12px 23px;cursor:pointer}
+#pass{position:fixed;right:max(16px,env(safe-area-inset-right));top:max(14px,env(safe-area-inset-top));z-index:4;min-height:44px;margin:0;padding:0 18px;font-size:14px;color:#fff9f2;background:linear-gradient(165deg,#ffffff1e,transparent 44%,#c3baff12),#12162a92;border:1px solid #ffffff40;box-shadow:inset 0 1px #fff6,inset 0 -2px 3px #0004,0 4px 12px #0003}
+#pass:active{background:#393451;box-shadow:inset 0 2px 4px #0006}
+#halo.arrived{cursor:pointer}
 :focus-visible{outline:2px solid #ffdf92;outline-offset:5px}
 @media(orientation:landscape) and (max-height:510px){
  main{display:grid;grid-template-columns:44% 51%;width:min(94vw,780px);column-gap:5%;align-items:center;padding:8px}
@@ -41,10 +44,10 @@ button{font:inherit;color:#25213a;background:#fff6ed;border:0;border-radius:35px
  #landmark,#pilot{transition:opacity .3s ease-out}
  #halo.arrived #landmark{animation:approach .55s cubic-bezier(.16,.64,.32,1) both}
  #fill{transition:transform .14s ease-out}
- #bead{animation:starPath 3.85s .04s cubic-bezier(.23,.48,.39,.95) both}
+ #halo.arrived #bead{animation:starPath 1.36s .04s cubic-bezier(.23,.48,.39,.95) both}
  #pilot{animation:starlight 1.45s ease-in-out 2 alternate}
  #halo.arrived #pilot{animation:none}
- #halo.stopped *{animation:none!important}
+ #halo.stopped *{animation:none!important;transition:none!important}
 }
 @keyframes approach{from{transform:scale(1.045)}to{transform:none}}
 @keyframes starlight{from{transform:scale(.87);opacity:.66}to{transform:scale(1);opacity:1}}
@@ -81,12 +84,12 @@ button{font:inherit;color:#25213a;background:#fff6ed;border:0;border-radius:35px
  </svg>
 </div>
 <small id="label">CLOUD ENCORE</small><h1>云上见</h1>
-<div id="rail"><div id="fill"></div></div><p id="note" role="status">正在查找最新场次…</p><button hidden id="retry">重新连接</button></main>
+<div id="rail"><div id="fill"></div></div><p id="note" role="status">正在查找最新场次…</p><button hidden id="retry">重新连接</button></main><button id="pass" type="button" hidden aria-label="跳过开场动画">跳过</button>
 <script>
 (async()=>{
  const el=k=>document.getElementById(k),note=el('note'),retry=el('retry');
  let closed=false;
- function stop(message,again=false){closed=true;el('halo').classList.add('stopped');el('rail').hidden=true;note.textContent=message;retry.hidden=!again;retry.onclick=()=>location.reload()}
+ function stop(message,again=false){closed=true;el('pass').hidden=true;el('halo').classList.add('stopped');el('rail').hidden=true;note.textContent=message;retry.hidden=!again;retry.onclick=()=>location.reload()}
  const access=location.hash.match(/^#k=([A-Za-z0-9_-]{43})(?:&|$)/);
  if(!access)return stop('请用手机相机扫描专属二维码，或打开完整的邀请链接。');
  if(!window.crypto?.subtle||!window.DecompressionStream)return stop('请在新版 Safari 或 Chrome 中打开完整链接。');
@@ -159,8 +162,21 @@ function nextArrival(){
  return n
 }
  const encoreBeat=nextArrival();
- // The artwork travels in the authenticated manifest. Show only the current
- // city, never hold the application open to finish a decorative animation.
+ // Prepare the page and play the first orbit together. Only an image
+ // already on screen may hold the hand-off. No waiting on missing art.
+ const motion=matchMedia('(prefers-reduced-motion: reduce)'),pass=el('pass');
+ let finishOrbit,skipIntro=false,orbitLimit;
+ const presented=new Promise(resolve=>{finishOrbit=resolve});
+ function skip(){
+  if(closed||pass.hidden)return;
+  clearTimeout(orbitLimit);pass.hidden=true;skipIntro=true;
+  el('halo').classList.add('stopped');finishOrbit()
+ }
+ const escape=e=>{if(e.key==='Escape')skip()};
+ const adapt=e=>{if(e.matches)skip()};
+ pass.onclick=skip;el('halo').onclick=skip;
+ document.addEventListener('keydown',escape);
+ motion.addEventListener('change',adapt);
  async function lightCity(){
   if(!m.skies||closed)return;
   const route=location.hash.split('&')[1]?.split('~')[0];
@@ -178,7 +194,20 @@ function nextArrival(){
   const image=small?art.replace(/@media\(prefers-reduced-motion:no-preference\)[\s\S]*?<\/style>/g,'</style>'):art;
   pic.onload=()=>{
    if(closed||!pic.isConnected)return;
-   el('label').textContent=name;frame.dataset.city=city;frame.classList.add('arrived')
+   el('label').textContent=name;frame.dataset.city=city;frame.classList.add('arrived');
+   if(small||motion.matches){finishOrbit();return}
+   pass.hidden=false;
+   orbitLimit=setTimeout(finishOrbit,2180);
+   requestAnimationFrame(()=>{
+    if(closed||skipIntro)return;
+    const bead=el('bead').getAnimations?.().find(a=>a.animationName==='starPath');
+    const rest=()=>{if(!closed&&!skipIntro)orbitLimit=setTimeout(finishOrbit,120)};
+    clearTimeout(orbitLimit);
+    if(bead){
+     orbitLimit=setTimeout(finishOrbit,1980);
+     bead.finished.then(()=>{clearTimeout(orbitLimit);rest()},()=>finishOrbit())
+    }else orbitLimit=setTimeout(finishOrbit,1520)
+   })
   };
   pic.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(image)
  }
@@ -225,15 +254,18 @@ function nextArrival(){
  // responses at immutable, content-addressed paths use the HTTP cache.
  function travel(key){
   for(const id of assets.keys()){
-   if(id==='renderer'||id==='crowd'||key&&[key,'edge-'+key,'view-'+key,'mask-'+key].includes(id))continue;
+   if(id==='renderer'||id==='crowd'||id==='orbit'&&!key||key&&[key,'edge-'+key,'view-'+key,'mask-'+key].includes(id))continue;
    release(id)
   }
  }
  const blob=await resource('start');
  const html=await new Response(blob.stream().pipeThrough(new DecompressionStream('gzip'))).text();
- closed=true;display(100);note.textContent='正在打开现场…';
+ display(100);note.textContent='正在打开现场…';
+ if(!pass.hidden&&!motion.matches)await presented;
+ closed=true;clearTimeout(orbitLimit);
+ motion.removeEventListener('change',adapt);document.removeEventListener('keydown',escape);
  document.open();
- window.cloudAccess={shot,travel,release,encoreBeat};
+ window.cloudAccess={shot,travel,release,encoreBeat,skipIntro};
  document.write(html);
  document.close();
 
