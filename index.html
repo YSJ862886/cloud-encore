@@ -53,9 +53,9 @@ button{font:inherit;color:#25213a;background:#fff6ed;border:0;border-radius:35px
 body>#evOpening{z-index:6;pointer-events:none}
 body[data-page]>#evOpening,body[data-ready=yes]>#evOpening{display:none}
 #evOpening #halo{position:absolute;inset:0}
-#evLock{position:absolute;inset-inline:0;top:var(--ev-top);transform:translateY(-50%);z-index:1;pointer-events:none}
-#evArena{transform-origin:42% 80.5%;width:min(47vw,23vh,216px);width:var(--ev-size);aspect-ratio:1;display:block;overflow:visible;margin:0 auto}
-#evWord{width:min(65.8vw,32.5vh,288px);width:min(65.8vw,32.5svh,288px);margin:clamp(13px,2.5svh,30px) auto 0;display:block;line-height:1}
+#evLock{position:absolute;left:0;right:0;top:var(--ev-top);transform:translateY(-50%);z-index:1;pointer-events:none}
+#evArena{transform-origin:41.875% 80.625%;width:min(47vw,23vh,216px);width:var(--ev-size);aspect-ratio:1;display:block;overflow:visible;margin:0 auto}
+#evWord{width:min(61vw,30vh,263px);width:min(61vw,30svh,263px);margin:clamp(13px,2.1svh,30px) auto 0;display:block;line-height:1}
 #evWord svg{width:100%;display:block;overflow:visible}
 #evOpening #evCaption{display:block;margin:clamp(9px,1.55svh,19px) 0 0;font:500 clamp(11px,1.45vh,14px)/1.75 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;letter-spacing:.57em;text-indent:.57em;color:#d7d9eb}
 #evOpening #vista{position:absolute;bottom:max(3svh,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);pointer-events:none;width:min(95vw,50svh,678px);aspect-ratio:800/508;opacity:0;mask-image:linear-gradient(90deg,transparent,#000 14% 86%,transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 14% 86%,transparent)}
@@ -71,11 +71,6 @@ body[data-page]>#evOpening,body[data-ready=yes]>#evOpening{display:none}
 }
 #evOpening #label{position:absolute;left:0;right:0;bottom:max(3.7svh,calc(env(safe-area-inset-bottom) + 5px));padding:2px 0;color:#f2ebff;font-size:12px;line-height:20px;letter-spacing:.2em;text-indent:.2em;text-shadow:0 1px 6px #040514,0 2px 12px #030414;opacity:0}
 #evOpening #halo.arrived #label{opacity:1}
-#evOpening .evRow{fill:none;opacity:.56;stroke-dasharray:.04 7.8;stroke-linecap:round}
-#evOpening .evGuide{fill:none;stroke:white;stroke-dasharray:1 2;stroke-linecap:round}
-#evOpening :is(#evPing,#evCone,#evShaft,#bead,#evGlint){opacity:0}
-#evOpening #evBleachers{opacity:.49}
-#evOpening #evShine{transform:translate(280px,0)}
 @media(min-aspect-ratio:3/5){
  #evOpening #vista{width:min(95vw,53svh,710px);bottom:2.7svh;mask-image:linear-gradient(90deg,transparent,#000 24% 76%,transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 24% 76%,transparent)}
  #evOpening #label{bottom:max(3.7svh,calc(env(safe-area-inset-bottom) + 5px))}
@@ -92,116 +87,97 @@ body[data-page]>#evOpening,body[data-ready=yes]>#evOpening{display:none}
  #evOpening #vista{width:min(52vw,81svh);bottom:23%;left:73%;mask-image:radial-gradient(ellipse,#000 29%,transparent 70%);-webkit-mask-image:radial-gradient(ellipse,#000 29%,transparent 70%)}
  #evOpening #label{left:46%;bottom:17%}
 }
+#evOpening .evGuide{fill:none;stroke:white;stroke-width:42;stroke-linecap:round;stroke-dasharray:var(--ev-len,260) 300}
+#evOpening #evDot,#evOpening #evPing,#evOpening #evGlint,#evOpening #bead{opacity:0}
 @media(prefers-reduced-motion:no-preference){
- #evOpening #evArena{animation:evBirth 1.508s cubic-bezier(.18,.68,.21,1) both}
- #evOpening #evDot{animation:evSeat 0.728s cubic-bezier(.12,.61,.27,1) both}
- #evOpening #evPing{animation:evPing 0.923s cubic-bezier(.26,.58,.27,1) both}
- #evOpening .evRow{transform-origin:84px 161px;animation:evStands 1.183s cubic-bezier(.24,.73,.19,1) calc(39ms + var(--i)*54.6ms) both}
- #evOpening .evArc{animation:evWrite 0.793s cubic-bezier(.31,.64,.26,1) 0.143s both}
- #evOpening .evLens{animation:evWrite 0.442s cubic-bezier(.48,.12,.15,1) 0.377s both}
- #evOpening .evStage{animation:evWrite 0.546s cubic-bezier(.28,.64,.34,1) 0.611s both}
- #evOpening #evCone{transform-origin:84px 161px;animation:evView 0.78s cubic-bezier(.21,.67,.24,1) 0.403s both}
- #evOpening #evShaft{transform-origin:84px 161px;animation:evPath 0.624s cubic-bezier(.52,.23,.36,.92) 0.455s both}
- #evOpening #evStar{animation:evSpark 0.741s cubic-bezier(.22,.64,.23,1) 0.845s both}
- #evOpening #evGlint{animation:evGlint 0.806s cubic-bezier(.12,.61,.4,.96) 0.897s both}
- #evOpening #evShine{animation:evShine 0.78s cubic-bezier(.36,.33,.33,.9) 0.806s both}
- #evOpening .evGlyph{animation:evLetter 0.689s cubic-bezier(.21,.77,.19,1) calc(0.455s + var(--i)*18.2ms) both}
- #evOpening #evCaption{animation:evCaption 0.611s 0.819s ease-out both}
- #evOpening #halo.arrived #landmark{animation:approach 0.715s cubic-bezier(.16,.64,.32,1) both}
- #evOpening #halo.arrived #label{animation:evCaption 0.676s 0.715s ease-out both}
+ #evOpening #evArena{animation:evBirth 1.31s cubic-bezier(.19,.69,.24,1) both}
+ #evOpening #evDot{animation:evSeat 1.1s both}
+ #evOpening #evPing{animation:evPing 1.06s cubic-bezier(.18,.67,.29,1) both}
+ #evOpening #evNear{animation:evSeal .15s .070s ease-out both}
+ #evOpening .evLeft{--ev-len:63;animation:evWrite .39s .074s cubic-bezier(.32,.12,.27,1) both}
+ #evOpening .evRight{--ev-len:100;animation:evWrite .52s .074s cubic-bezier(.38,.14,.3,1) both}
+ #evOpening .evArch{--ev-len:175;animation:evWrite .68s .29s cubic-bezier(.37,.14,.32,1) both}
+ #evOpening .evSpan{--ev-len:155;animation:evWrite .62s .28s cubic-bezier(.39,.13,.27,1) both}
+ #evOpening #evLight{transform-origin:77px 59px;animation:evBeam .49s .895s cubic-bezier(.23,.12,.27,1) both}
+ #evOpening #evCore{transform-origin:77px 59px;animation:evFocus .48s .925s cubic-bezier(.18,.76,.26,1) both}
+ #evOpening #evUnion{animation:evSeal .18s 1.24s linear both}
+ #evOpening #evGlint{animation:evGlint .57s 1s both}
+ #evOpening #evWord{animation:evLetter .57s .73s cubic-bezier(.2,.64,.17,1) both}
+ #evOpening #evCaption{animation:evCaption .51s .96s ease-out both}
+ #evOpening #halo.arrived #landmark{animation:approach .715s cubic-bezier(.16,.64,.32,1) both}
+ #evOpening #halo.arrived #label{animation:evCaption .676s .715s ease-out both}
  #evOpening #halo.arrived #bead{animation:starPath 1.768s 0.052s cubic-bezier(.23,.48,.39,.95) both}
  #evOpening.still *,#evOpening #halo.stopped *{animation:none!important;transition:none!important}
 }
-@keyframes evBirth{from{transform:scale(1.035)}to{transform:scale(1)}}
-@keyframes evSeat{0%{transform:scale(.36)}46%{transform:scale(1.09)}100%{transform:scale(1)}}
-@keyframes evPing{0%{transform:scale(.48);opacity:.84}100%{transform:scale(2.85);opacity:0}}
-@keyframes evStands{0%{opacity:0;transform:scale(.68,.6)}38%{opacity:1}100%{opacity:.56;transform:scale(1)}}
-@keyframes evWrite{from{opacity:0;stroke-dashoffset:1}5%{opacity:1}to{stroke-dashoffset:0;opacity:1}}
-@keyframes evView{0%{opacity:0;transform:scale(.05)}58%{opacity:.79;transform:scale(1)}100%{opacity:0;transform:scale(1)}}
-@keyframes evPath{0%{opacity:0;transform:scale(.04)}74%{opacity:.88;transform:scale(1)}100%{opacity:0;transform:scale(1)}}
-@keyframes evSpark{0%{transform:scale(.1) rotate(-26deg);opacity:0}48%{transform:scale(1.16) rotate(3deg);opacity:1}100%{transform:scale(1) rotate(0);opacity:1}}
-@keyframes evGlint{0%{opacity:0;transform:scale(.05)}32%{opacity:1;transform:scale(1.16)}100%{opacity:0;transform:scale(1.55,.26)}}
-@keyframes evShine{from{transform:translate(-170px,0)}to{transform:translate(280px,0)}}
-@keyframes evLetter{from{transform:translate(0,10px);opacity:0}to{transform:translate(0,0);opacity:1}}
-@keyframes evCaption{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@keyframes evBirth{from{transform:scale(1.046)}to{transform:none}}
+@keyframes evSeat{0%,70%{opacity:1}to{opacity:0}}
+@keyframes evPing{0%{opacity:.7;transform:scale(.65)}34%{opacity:1;transform:scale(1.6)}to{opacity:0;transform:scale(2.6)}}
+@keyframes evWrite{from{opacity:0;stroke-dashoffset:var(--ev-len,260)}20%{opacity:1}to{opacity:1;stroke-dashoffset:0}}
+@keyframes evBeam{0%{opacity:0;transform:scale(.035)}35%{opacity:1}65%{transform:scale(1.08)}to{opacity:1;transform:none}}
+@keyframes evFocus{0%{opacity:0;transform:scale(.24)}48%{opacity:1;transform:scale(1.22)}to{opacity:1;transform:none}}
+@keyframes evSeal{from{opacity:0}to{opacity:1}}
+@keyframes evGlint{from{opacity:0;transform:scale(.3)}35%{opacity:.8;transform:scale(1)}to{opacity:0;transform:scale(1.35,.58)}}
+@keyframes evLetter{from{transform:translateY(7px);opacity:0}to{transform:none;opacity:1}}
+@keyframes evCaption{from{transform:translateY(4px);opacity:0}to{opacity:1;transform:none}}
 @keyframes approach{from{opacity:0;transform:scale(1.045)}to{opacity:.79;transform:none}}
 @keyframes starPath{
- 0%{transform:translate(-112px,65px);opacity:0}
- 15%{transform:translate(-67px,111px);opacity:.74}
- 30%{transform:translate(-14px,150px);opacity:1}
- 45%{transform:translate(42px,176px);opacity:.7}
- 60%{transform:translate(99px,184px);opacity:.92}
- 75%{transform:translate(157px,168px);opacity:.62}
- 90%{transform:translate(226px,127px);opacity:.46}
- 100%{transform:translate(277px,91px);opacity:0}
+ 0%,40%{transform:translate(67px,129px);opacity:0}
+ 46%{transform:translate(69px,115px);opacity:.94}
+ 55%{transform:translate(75px,73px);opacity:1}
+ 61%{transform:translate(77px,59px);opacity:1}
+ 72%,100%{transform:translate(77px,59px);opacity:0}
 }
 </style>
 <div id="evOpening">
  <div id="halo">
   <div id="evLock">
-   <svg id="evArena" viewBox="0 0 200 200" aria-hidden="true">
+   <svg id="evArena" viewBox="0 0 160 160" fill="#eef0fa" aria-hidden="true">
     <defs>
-     <linearGradient id="evMetal" x1=".14" y1=".06" x2=".66" y2="1">
-      <stop stop-color="#fbfdff"/><stop offset=".29" stop-color="#e9ecff"/><stop offset=".5" stop-color="#a6b3f0"/>
-      <stop offset=".66" stop-color="#d7d3f6"/><stop offset=".85" stop-color="#fff3e7"/><stop offset="1" stop-color="#eac2af"/>
-     </linearGradient>
-     <linearGradient id="evRows"><stop stop-color="#8b9ce8" stop-opacity="0"/><stop offset=".39" stop-color="#d4d9ff"/><stop offset=".56" stop-color="#f7d7cb"/><stop offset="1" stop-color="#939ce1" stop-opacity="0"/></linearGradient>
-     <linearGradient id="evSweep"><stop stop-color="#fffeff" stop-opacity="0"/><stop offset=".55" stop-color="white" stop-opacity=".86"/><stop offset="1" stop-color="#d0eaff" stop-opacity="0"/></linearGradient>
-     <linearGradient id="evBeam" x1=".5" y1="0" x2=".5" y2="1"><stop stop-color="#bdcdff" stop-opacity="0"/><stop offset=".75" stop-color="#d3d4ff" stop-opacity=".62"/><stop offset="1" stop-color="#fff3df"/></linearGradient>
-     <radialGradient id="evGlow"><stop stop-color="#fffcec"/><stop offset=".16" stop-color="#ffdfb4" stop-opacity=".6"/><stop offset=".53" stop-color="#ffc489" stop-opacity=".15"/><stop offset="1" stop-color="#ffbc84" stop-opacity="0"/></radialGradient>
-     <path id="evHouse" d="M63 168C-33 154 10 29 110 31C77 43 46 63 37 87Q88 120 157 67Q157 82 129 97Q107 119 95 141Q98 125 109 105Q88 113 65 111L75 140L42 106L30 101Q21 138 66 150ZM106 148C151 134 192 80 166 50C222 97 154 157 103 167Z"/>
-     <clipPath id="evCut"><use href="#evHouse"/></clipPath>
-     <mask id="evTrace" maskUnits="userSpaceOnUse" x="-2" y="0" width="204" height="200">
-      <path pathLength="1" class="evGuide evArc" stroke-width="32" d="M64 159C-17 145 13 37 110 31"/>
-      <path pathLength="1" class="evGuide evArc" stroke-width="32" d="M105 157C164 138 199 89 166 50"/>
-      <path pathLength="1" class="evGuide evLens" stroke-width="25" d="M76 140L49 97"/>
-      <path pathLength="1" class="evGuide evLens" stroke-width="22" d="M95 141Q101 120 126 92"/>
-      <path pathLength="1" class="evGuide evStage" stroke-width="22" d="M25 88Q85 135 157 67"/>
+     <linearGradient id="evPaintUpper" gradientUnits="userSpaceOnUse" x1="17" y1="72" x2="124" y2="12"><stop stop-color="#9BA1DB"/><stop offset=".51" stop-color="#D0DAFF"/><stop offset="1" stop-color="#FFF8F3"/></linearGradient>
+     <linearGradient id="evPaintBalcony" gradientUnits="userSpaceOnUse" x1="22" y1="96" x2="124" y2="55"><stop stop-color="#F4F6FF"/><stop offset=".48" stop-color="#FFFAEE"/><stop offset="1" stop-color="#FFC09C"/></linearGradient>
+     <linearGradient id="evPaintLower" gradientUnits="userSpaceOnUse" x1="22" y1="144" x2="124" y2="84"><stop stop-color="#817CC3"/><stop offset=".5" stop-color="#C9C0FA"/><stop offset="1" stop-color="#F8ECFF"/></linearGradient>
+     <linearGradient id="evPaintLight" gradientUnits="userSpaceOnUse" x1="70" y1="74" x2="87" y2="44"><stop stop-color="#FFB971"/><stop offset=".52" stop-color="#FFE2AB"/><stop offset="1" stop-color="#FFF4D3"/></linearGradient>
+     <radialGradient id="evCorePaint"><stop stop-color="#FFF6D7" stop-opacity=".77"/><stop offset="1" stop-color="#FFEDCF" stop-opacity="0"/></radialGradient>
+     <radialGradient id="evGlow"><stop stop-color="#fffcec"/><stop offset=".17" stop-color="#ffdfb4" stop-opacity=".69"/><stop offset=".55" stop-color="#ffc489" stop-opacity=".13"/><stop offset="1" stop-color="#ffbc84" stop-opacity="0"/></radialGradient>
+     <mask id="evTraceLower" maskUnits="userSpaceOnUse" x="0" y="0" width="160" height="160">
+      <path class="evGuide evLeft" d="M67 129Q37 130 18 109"/>
+      <path class="evGuide evRight" d="M67 129Q115 128 147 78"/>
+     </mask>
+     <mask id="evTraceUpper" maskUnits="userSpaceOnUse" x="0" y="0" width="160" height="160">
+      <path class="evGuide evArch" d="M23 86C31 22 100 2 138 55"/>
+     </mask>
+     <mask id="evTraceBalcony" maskUnits="userSpaceOnUse" x="0" y="0" width="160" height="160">
+      <path class="evGuide evSpan" d="M12 82C28 120 120 79 144 52"/>
      </mask>
     </defs>
-    <g id="evBleachers" stroke="url(#evRows)">
-     <path class="evRow" style="--i:0" stroke-width="2.15" d="M-121 53C-38 144 49 184 96 184S219 138 315 57"/>
-     <path class="evRow" style="--i:1" stroke-width="1.99" d="M-125 69C-43 158 46 192 96 192S225 150 322 71"/>
-     <path class="evRow" style="--i:2" stroke-width="1.83" d="M-129 85C-48 172 43 200 96 200S231 162 329 85"/>
-     <path class="evRow" style="--i:3" stroke-width="1.67" d="M-133 101C-53 186 40 208 96 208S237 174 336 99"/>
-     <path class="evRow" style="--i:4" stroke-width="1.51" d="M-137 117C-58 200 37 216 96 216S243 186 343 113"/>
-     <path class="evRow" style="--i:5" stroke-width="1.35" d="M-141 133C-63 214 34 224 96 224S249 198 350 127"/>
+    <path id="evUnion" fill-rule="evenodd" d="M9 77C17 38 49 13 90 13C118 13 142 27 151 56C134 90 86 109 47 109C22 109 5 99 9 77Z M120 51C100 25 52 33 35.5906 89.8625C64.1406 89.8867 106.25 71.625 120 51Z M17 108C43 128 109 115 147 77C131 142 63 170 17 108Z M78.882 41.099C81.35 55.113 81.28 55.016 92.912 60.672 80.358 63.787 80.447 63.706 75.118 76.901 72.65 62.887 72.72 62.984 61.088 57.328 73.642 54.213 73.553 54.294 78.882 41.099Z"/>
+    <g id="evNear" mask="url(#evTraceLower)"><path id="evLower" fill="url(#evPaintLower)" d="M17 108C43 128 109 115 147 77C131 142 63 170 17 108Z"/></g>
+    <g mask="url(#evTraceUpper)"><path id="evUpper" fill="url(#evPaintUpper)" d="M9 77C17 38 49 13 90 13C118 13 142 27 151 56L132 70L120 51C100 25 52 33 35.5906 89.8625L22 95L11 87L9 79Z"/></g>
+    <g mask="url(#evTraceBalcony)"><path id="evBalcony" fill="url(#evPaintBalcony)" d="M9 77C20 106 100 81 120 51Q140 49 151 56C134 90 86 109 47 109C22 109 5 99 9 77Z"/></g>
+    <path id="evLight" fill="url(#evPaintLight)" d="M78.882 41.099C81.35 55.113 81.28 55.016 92.912 60.672 80.358 63.787 80.447 63.706 75.118 76.901 72.65 62.887 72.72 62.984 61.088 57.328 73.642 54.213 73.553 54.294 78.882 41.099Z"/>
+    <path id="evCore" fill="url(#evCorePaint)" d="M77.941 50.049C79.036 57.042 78.915 56.848 83.962 59.732 78.426 61.503 78.584 61.338 76.059 67.951 74.964 60.958 75.085 61.152 70.038 58.268 75.574 56.497 75.416 56.662 77.941 50.049Z"/>
+    <g transform="translate(67 129)">
+     <circle id="evPing" r="28" fill="url(#evGlow)"/>
+     <circle id="evDot" r="4.5" fill="#fff5df"/>
     </g>
-    <g id="bead" fill="#fff5d8"><circle r="11" fill="url(#evGlow)"/><circle r="1.7"/></g>
-    <path id="evCone" d="M84 161L6 12H176Z" fill="url(#evBeam)"/>
-    <path id="evShaft" d="M84 161Q116 85 138 35" fill="none" stroke="#ffe8c5" stroke-width="1.4" stroke-linecap="round"/>
-    <g mask="url(#evTrace)">
-     <use href="#evHouse" fill="url(#evMetal)"/>
-     <g clip-path="url(#evCut)"><path id="evShine" fill="url(#evSweep)" d="M-118 185L-49 6H42L-28 185Z"/></g>
-    </g>
-    <g transform="translate(84 161)">
-     <circle r="38" fill="url(#evGlow)" opacity=".52"/>
-     <circle id="evPing" r="16" fill="none" stroke="#ffddae" stroke-width="1.3"/>
-     <circle id="evDot" r="12" fill="#fff4dc"/>
-    </g>
-    <g transform="translate(138 35)">
-     <g id="evGlint" fill="url(#evGlow)"><circle r="56"/><ellipse rx="88" ry="2"/></g>
-     <g transform="scale(1.08)"><path id="evStar" fill="#ffefd3" d="M0-26C3.8-8 6.5-4.5 23 0C6.5 3.6 3.8 8 0 26C-4 8-6 4.5-23 0C-6-4.5-4-8 0-26Z"/></g>
-    </g>
+    <g transform="translate(77 59)"><g id="evGlint" fill="url(#evGlow)"><ellipse rx="32" ry="19"/><ellipse rx="47" ry=".8"/></g></g>
+    <g id="bead" fill="#fff6e0"><circle r="9" fill="url(#evGlow)"/><circle r="1.6"/></g>
    </svg>
    <div id="evWord" role="img" aria-label="euterpeverse">
-    <svg viewBox="0 0 405 74" fill="none" aria-hidden="true">
-     <defs>
-     <linearGradient id="evInk" x1="0" y1="0" x2="1" y2=".1"><stop stop-color="#edf2ff"/><stop offset=".57" stop-color="#fbf9ff"/><stop offset=".88" stop-color="#f7dcd0"/><stop offset="1" stop-color="#ffefda"/></linearGradient>
-     </defs>
-     <g id="evLetters" stroke="url(#evInk)" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round">
-    <g transform="translate(5 0)"><path class="evGlyph" style="--i:0" d="M1 39.7H29C29 31.5 23.8 25 15.5 25C7.1 25 1 31.5 1 40C1 49 7.5 55 16 55C20.7 55 24.7 53.5 28 49.8"/></g>
-    <g transform="translate(43 0)"><path class="evGlyph" style="--i:1" d="M1 25.6V42C1 50.1 5.8 55 13.4 55S27 49.5 27 41V25.6M27 40V54.4"/></g>
-    <g transform="translate(79 0)"><path class="evGlyph" style="--i:2" d="M7.3 14.5V44C7.3 53 12.8 56.5 20 53.8M0 26H19.2"/></g>
-    <g transform="translate(106 0)"><path class="evGlyph" style="--i:3" d="M1 39.7H29C29 31.5 23.8 25 15.5 25C7.1 25 1 31.5 1 40C1 49 7.5 55 16 55C20.7 55 24.7 53.5 28 49.8"/></g>
-    <g transform="translate(144 0)"><path class="evGlyph" style="--i:4" d="M1 54.4V25.6M1 40.8C1 31.8 7.5 24.6 16.5 25.2"/></g>
-    <g transform="translate(167 0)"><path class="evGlyph" style="--i:5" d="M1 68.5V25.6M1 40C1 31.6 7.5 25 15.7 25C24.2 25 30.3 31.7 30.3 40C30.3 48.5 24 55 15.7 55C7.5 55 1 48.4 1 40"/></g>
-    <g transform="translate(206 0)"><path class="evGlyph" style="--i:6" d="M1 39.7H29C29 31.5 23.8 25 15.5 25C7.1 25 1 31.5 1 40C1 49 7.5 55 16 55C20.7 55 24.7 53.5 28 49.8"/></g>
-    <g transform="translate(242 0)"><path class="evGlyph" style="--i:7" d="M.2 25.6L13.4 54Q14.5 56.4 15.6 54L28.8 25.6"/></g>
-    <g transform="translate(277 0)"><path class="evGlyph" style="--i:8" d="M1 39.7H29C29 31.5 23.8 25 15.5 25C7.1 25 1 31.5 1 40C1 49 7.5 55 16 55C20.7 55 24.7 53.5 28 49.8"/></g>
-    <g transform="translate(315 0)"><path class="evGlyph" style="--i:9" d="M1 54.4V25.6M1 40.8C1 31.8 7.5 24.6 16.5 25.2"/></g>
-    <g transform="translate(338 0)"><path class="evGlyph" style="--i:10" d="M22.2 29.6C18.2 24.6 9 23.4 4.1 27.6C.4 30.9 .8 36.2 7.4 38.1L16.1 40.6C23.8 42.6 24.5 48.1 20.8 51.9C16.1 56.8 5.4 55.9 1 49.8"/></g>
-    <g transform="translate(370 0)"><path class="evGlyph" style="--i:11" d="M1 39.7H29C29 31.5 23.8 25 15.5 25C7.1 25 1 31.5 1 40C1 49 7.5 55 16 55C20.7 55 24.7 53.5 28 49.8"/></g>
+    <svg viewBox="0 0 417.8 74" fill="none" aria-hidden="true">
+     <g id="evLetters" stroke="#f6f5ff" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round">
+      <g transform="translate(5.00 0)"><path class="evGlyph" d="M2 41C17 39 28 36 28 30C28 24 22 21 16 21C7 21 1 28 1 37C1 46.5 7 53 16.8 53Q24.7 53 29 47.6"/></g>
+      <g transform="translate(44.40 0)"><path class="evGlyph" d="M1 22V40Q1 53 14 53Q28 53 28 39M28 22V52"/></g>
+      <g transform="translate(81.40 0)"><path class="evGlyph" d="M8 11V43Q8 56 20 52M1 22H20"/></g>
+      <g transform="translate(109.50 0)"><path class="evGlyph" d="M2 41C17 39 28 36 28 30C28 24 22 21 16 21C7 21 1 28 1 37C1 46.5 7 53 16.8 53Q24.7 53 29 47.6"/></g>
+      <g transform="translate(149.00 0)"><path class="evGlyph" d="M1 22V52M1 37Q1 21 16 21"/></g>
+      <g transform="translate(174.20 0)"><path class="evGlyph" d="M1 22V66M1 37C1 28 7.6 21 16.4 21C25.4 21 31.5 27.6 31.5 37S25.6 53 16.4 53C7.7 53 1 46.8 1 37"/></g>
+      <g transform="translate(215.50 0)"><path class="evGlyph" d="M2 41C17 39 28 36 28 30C28 24 22 21 16 21C7 21 1 28 1 37C1 46.5 7 53 16.8 53Q24.7 53 29 47.6"/></g>
+      <g transform="translate(250.80 0)"><path class="evGlyph" d="M1 22Q3 35 13 52Q24 41 29 21"/></g>
+      <g transform="translate(287.00 0)"><path class="evGlyph" d="M2 41C17 39 28 36 28 30C28 24 22 21 16 21C7 21 1 28 1 37C1 46.5 7 53 16.8 53Q24.7 53 29 47.6"/></g>
+      <g transform="translate(326.40 0)"><path class="evGlyph" d="M1 22V52M1 37Q1 21 16 21"/></g>
+      <g transform="translate(349.10 0)"><path class="evGlyph" d="M23 25Q19 21 12.5 21C5 21 1.5 24.6 1.5 29C1.5 39.4 23.7 34.2 23.7 45C23.7 49.2 19.6 53 12 53Q5.5 53 1 48"/></g>
+      <g transform="translate(382.80 0)"><path class="evGlyph" d="M2 41C17 39 28 36 28 30C28 24 22 21 16 21C7 21 1 28 1 37C1 46.5 7 53 16.8 53Q24.7 53 29 47.6"/></g>
      </g>
     </svg>
    </div>
