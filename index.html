@@ -200,7 +200,14 @@ body[data-page]>#evOpening,body[data-ready=yes]>#evOpening{display:none}
  try{
  const key=await crypto.subtle.importKey('raw',Uint8Array.from(atob(access[1].replace(/-/g,'+').replace(/_/g,'/')+'='),s=>s.charCodeAt(0)),{name:'AES-GCM'},false,['decrypt']);
  const base=new URL('./',location.href),decode=new TextDecoder();
- const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+ const interrupted=()=>new DOMException('Cancelled','AbortError');
+ function pause(ms,signal){
+  return new Promise((resolve,reject)=>{
+   const timer=setTimeout(()=>{signal?.removeEventListener('abort',stop);resolve()},ms);
+   function stop(){clearTimeout(timer);reject(interrupted())}
+   if(signal?.aborted)stop();else signal?.addEventListener('abort',stop,{once:true})
+  })
+ }
  const rail=el('rail'),fill=el('fill');
  let progress=0,notify=()=>{},reportWall=false;
  const bar=p=>{rail.setAttribute('aria-valuenow',String(p));fill.style.transform='scaleX('+(p/100)+')'};
@@ -209,6 +216,24 @@ body[data-page]>#evOpening,body[data-ready=yes]>#evOpening{display:none}
   if(n<=progress)return;
   progress=n;notify();if(!reportWall&&!closed)bar(n)
  }
+ // Limit only live network transfers. Backoff, decryption and cancelled
+ // assets must never sit on one of the three slots needed by the next room.
+ const queue=[];
+ let nPending=0;
+ function enter(signal){
+  if(signal?.aborted)return Promise.reject(interrupted());
+  if(nPending<3){nPending++;return Promise.resolve()}
+  return new Promise((resolve,reject)=>{
+   function take(){signal?.removeEventListener('abort',cancel);resolve()}
+   function cancel(){
+    const i=queue.indexOf(take);
+    if(i>=0)queue.splice(i,1);
+    reject(interrupted())
+   }
+   queue.push(take);signal?.addEventListener('abort',cancel,{once:true})
+  })
+ }
+ function leave(){if(queue.length)queue.shift()();else nPending--}
  let topResource=null;
  function memoPriority(name){return name==='front.bin'||topResource===name?'high':'auto'}
  async function get(name,fresh=false,onBytes,signal,replace=false){
@@ -220,7 +245,7 @@ body[data-page]>#evOpening,body[data-ready=yes]>#evOpening{display:none}
     if(bytes&&bytes.length>=29)return bytes;
     continue
    }
-   signal?.throwIfAborted?.();
+   await enter(signal);
    const c=new AbortController(),abort=()=>c.abort();
    if(signal?.aborted)abort();else signal?.addEventListener('abort',abort,{once:true});
    let timer;
@@ -250,13 +275,14 @@ body[data-page]>#evOpening,body[data-ready=yes]>#evOpening{display:none}
     if(!closed&&(fresh||onBytes)){
      el('evStatus').classList.add('lag');note.textContent='连接较慢，正在重新连接…'
     }
-    await pause(320*(i+1))
-   }finally{clearTimeout(timer);signal?.removeEventListener('abort',abort)}
+   }finally{clearTimeout(timer);signal?.removeEventListener('abort',abort);leave()}
+   await pause(320*(i+1),signal)
   }
  }
  async function read(path,tag,fresh,onBytes,signal){
   const unpack=data=>crypto.subtle.decrypt({name:'AES-GCM',iv:data.subarray(0,12),additionalData:new TextEncoder().encode(tag)},key,data.subarray(12));
   const data=await get(path,fresh,onBytes,signal);
+  if(signal?.aborted)throw interrupted();
   try{return await unpack(data)}
   catch(e){
    if(fresh||signal?.aborted||e.name!=='OperationError')throw e;
@@ -266,6 +292,7 @@ body[data-page]>#evOpening,body[data-ready=yes]>#evOpening{display:none}
    try{return await unpack(next)}catch{throw Error('资源未完整载入')}
   }
  }
+ let skyVerified=Promise.resolve(false);
  const indexReady=read('front.bin','front',true);
  const packet=el('skyPacket').textContent;
 // The sequence lives on the current history entry only. No local storage,
@@ -296,7 +323,9 @@ function nextArrival(){
   if(!packet||closed)return;
   const route=location.hash.split('&')[1]?.split('~')[0];
   const data=Uint8Array.from(atob(packet),q=>q.charCodeAt(0));
-  const bytes=await crypto.subtle.decrypt({name:'AES-GCM',iv:data.subarray(0,12),additionalData:new TextEncoder().encode('cities/1')},key,data.subarray(12));
+  const decoded=crypto.subtle.decrypt({name:'AES-GCM',iv:data.subarray(0,12),additionalData:new TextEncoder().encode('cities/1')},key,data.subarray(12));
+  skyVerified=decoded.then(()=>true,()=>false);
+  const bytes=await decoded;
   const content=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
   const {names,chunks}=JSON.parse(await new Response(content).text()),codes=Object.keys(names);
   const city=(route==='nest'?'bj':route)||codes[encoreBeat%10],index=codes.indexOf(city);
@@ -332,7 +361,13 @@ function nextArrival(){
   })
  }
  const lightReady=lightCity().catch(()=>{});
- const m=JSON.parse(decode.decode(await indexReady));
+ // A valid city packet identifies a good invitation even if a proxy
+ // truncated the live index. Retry once, without accepting any partial data.
+ const head=await indexReady.catch(async error=>{
+  if(error.name!=='OperationError'||!(await skyVerified))throw error;
+  return read('front.bin','front',true).catch(()=>{throw Error('Index unavailable')})
+ });
+ const m=JSON.parse(decode.decode(head));
  if(m.parts.wall&&!location.hash.split('&')[1]){
   topResource='d/'+m.parts.wall[0]+'.bin';reportWall=true;note.textContent='正在载入歌手写真…'
  }
@@ -341,28 +376,20 @@ function nextArrival(){
  function completeIndex(rest){
   Object.assign(m.types,rest.types);Object.assign(m.parts,rest.parts)
  }
- const queue=[],assets=new Map();
- let nPending=0;
- function drain(){
-  while(nPending<3&&queue.length){
-   const {run,resolve,reject}=queue.shift();
-   nPending++;
-   run().then(resolve,reject).finally(()=>{nPending--;drain()})
-  }
- }
+ const assets=new Map();
  async function resource(id,signal){
   const info=m.parts[id],received=Array(info.length).fill(0);
   function show(n,len){
+   if(signal?.aborted)return;
    received[n]=len;
    display(Math.min(97,3+Math.floor(received.reduce((a,b)=>a+b,0)*94/m.bytes)))
   }
-  const buffers=await Promise.all(info.map((b,n)=>new Promise((resolve,reject)=>{
+  const buffers=await Promise.all(info.map((b,n)=>{
    const pulse=id==='start'?len=>show(n,len):id==='wall'&&m.wallBytes?len=>{
     if(!closed&&reportWall)bar(Math.min(99,Math.floor(100*len/m.wallBytes)))
    }:null;
-   const run=()=>read('d/'+b+'.bin',id+'/'+n,false,pulse,signal);
-   queue.push({run,resolve,reject});drain()
-  })));
+   return read('d/'+b+'.bin',id+'/'+n,false,pulse,signal)
+  }));
   return new Blob(buffers,{type:m.types[id]})
  }
  function shot(id){
@@ -372,7 +399,11 @@ function nextArrival(){
    item.result=resource(id==='orbit'&&lightOrbit?'orbit-light':id,controller.signal).then(blob=>{
     if(controller.signal.aborted)throw new DOMException('Cancelled','AbortError');
     return item.url=URL.createObjectURL(blob)
-   }).catch(e=>{if(assets.get(id)===item)assets.delete(id);throw e})
+   }).catch(e=>{
+    // A failed piece invalidates this resource. Stop its remaining pieces,
+    // including queued or sleeping retries, without touching a newer request.
+    controller.abort();if(assets.get(id)===item)assets.delete(id);throw e
+   })
   }
   return assets.get(id).result
  }
@@ -399,6 +430,16 @@ function nextArrival(){
  let lightOrbit=!!(m.parts['orbit-light']&&weak);
  const early=!direct&&Array.isArray(m.parts.wall);
  const enhanced=new Set();
+ let wallDecoded=false,fastViewer=false;
+ function canWarm(){
+  const c=navigator.connection;
+  return fastViewer&&!lightOrbit&&!document.hidden&&/^(wifi|ethernet)$/.test(c?.type)&&!c.saveData&&!/^(slow-2g|2g|3g)$/.test(c.effectiveType)
+ }
+ function warmGlobe(){
+  // Use the remaining opening time only on a known fast, unmetered link.
+  // The wall and viewer must already be in hand. Never await this image.
+  if(early&&wallDecoded&&loaded&&!transferred&&!pending&&canWarm())preheat()
+ }
  let refreshPortrait=()=>{},refreshWall=()=>{},canEnhance=!weak,entryTiles={},waiting,loaded='',pending=null,active='',failed=false,showing=false,transferred=false,timeout,activeButton,wire,signalSlow=false;
  function finishOpening(){
   closed=true;clearTimeout(orbitLimit);clearTimeout(timeout);
@@ -455,14 +496,14 @@ function nextArrival(){
   failed=false;signalSlow=false;progress=3;delayHint();message();
   return resource('start',controller.signal).then(textOf).then(value=>{
    if(wire!==controller)return false;
-   if(!value.toLowerCase().includes('<!doctype html>'))throw Error('Incomplete page');
-   const fastAgain=m.bytes/(performance.now()-began)>365;
-   canEnhance=!link?.saveData&&!/^(slow-2g|2g|3g)$/.test(link?.effectiveType)&&(!lightOrbit||fastAgain);
+   if(!/<!doctype html>/i.test(value))throw Error('Incomplete page');
+   fastViewer=m.bytes/(performance.now()-began)>365;
+   canEnhance=!link?.saveData&&!/^(slow-2g|2g|3g)$/.test(link?.effectiveType)&&(!lightOrbit||fastViewer);
    loaded=value;clearTimeout(timeout);
-   display(100);if(!transferred&&!pending){refreshPortrait();refreshWall()}return true
+   display(100);if(!transferred&&!pending){warmGlobe();refreshPortrait();refreshWall()}return true
   }).catch(()=>{
    if(wire!==controller)return false;
-   failed=true;clearTimeout(timeout);message();return false
+   controller.abort();failed=true;clearTimeout(timeout);message();return false
   })
  }
  async function reveal(){
@@ -493,6 +534,7 @@ function nextArrival(){
    crop(img,row);faces.set(id,img)
   }
   if(faces.size!==4)throw Error('Selection unavailable');
+  wallDecoded=true;warmGlobe();
   entryTiles=Object.fromEntries([...faces.values()].map(img=>[img.dataset.art,img.src]));
   for(const face of faces.values())face.decode?.().catch(()=>{});
   refreshPortrait=()=>{
