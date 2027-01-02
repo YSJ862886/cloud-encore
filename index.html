@@ -455,7 +455,7 @@ function nextArrival(){
   transferred=true;showing=false;finishOpening();
   notify=()=>{};
   document.open();
-  window.cloudAccess={shot,travel,release,encoreBeat,skipIntro,lightOrbit,entryTiles,completeIndex,canEnhance,enhanced};
+  window.cloudAccess={shot,travel,release,encoreBeat,skipIntro,lightOrbit,entryTiles,completeIndex,canEnhance,enhanced,confirmedArtist:id||''};
   document.write(loaded);
   document.close();
   loaded=''
@@ -610,6 +610,7 @@ function nextArrival(){
    const img=el('castImg');img.src=faces.get(active).src;crop(img,row,true);
    el('castMark').innerHTML=row.mark;el('castBody').innerHTML=row.body;
    el('castBody').querySelector('.castNote').setAttribute('role','status');
+   if(motion.matches&&row.chant)el('castBody').querySelector('.castNote').textContent=row.chant;
    activeButton=el('castBody').querySelector('[data-act=confirm]');
    show(waiting);
    if(!failed)preheat();
